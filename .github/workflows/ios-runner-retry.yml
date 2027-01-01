@@ -1,0 +1,37 @@
+name: iOS runner allocation retry
+on:
+  workflow_run:
+    workflows: [iOS]
+    types: [requested]
+    branches: [ios-startup-aspect-fix]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing iOS build run ID
+        required: true
+        type: string
+      source_sha:
+        description: Existing immutable iOS build commit SHA
+        required: true
+        type: string
+permissions:
+  actions: write
+  checks: read
+  contents: read
+jobs:
+  watch:
+    if: >-
+      ${{ github.repository == 'ajellia81-cmd/jazz2-native' && !github.event.repository.private &&
+          ((github.event_name == 'workflow_run' &&
+            github.event.workflow_run.head_repository.full_name == github.repository &&
+            github.event.workflow_run.head_branch == 'ios-startup-aspect-fix' &&
+            github.event.workflow_run.event == 'workflow_dispatch' &&
+            github.event.workflow_run.actor.login == 'ajellia81-cmd' &&
+            github.event.workflow_run.run_attempt == 1) ||
+           (github.event_name == 'workflow_dispatch' && github.actor == 'ajellia81-cmd')) }}
+    uses: ajellia81-cmd/runner-retry-policy/.github/workflows/retry.yml@6fdf1452ec1f40661111a933de710eb030dd0d2e
+    with:
+      run_id: ${{ github.event_name == 'workflow_run' && format('{0}', github.event.workflow_run.id) || inputs.run_id }}
+      source_sha: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || inputs.source_sha }}
+      job_name: Build (Release, Device, Metal)
+      intel_compatible: true
