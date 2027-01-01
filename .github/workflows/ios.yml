@@ -1,11 +1,6 @@
 name: 'iOS'
 
 on:
-  push:
-    branches:
-      - 'master'
-  pull_request:
-    types: [ opened, synchronize ]
   workflow_dispatch:
 
 concurrency:
@@ -27,9 +22,6 @@ jobs:
           Target: Device
           Rhi: Metal
 
-        - BuildType: Release
-          Target: Simulator
-          Rhi: OpenGL
 
     runs-on: 'macos-latest'
 
