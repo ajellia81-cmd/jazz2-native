@@ -3,7 +3,7 @@ on:
   workflow_run:
     workflows: [iOS]
     types: [requested]
-    branches: [ios-startup-aspect-fix]
+    branches: [ios-startup-aspect-fix, ios-upstream-startup-aspect]
   workflow_dispatch:
     inputs:
       run_id:
@@ -24,7 +24,8 @@ jobs:
       ${{ github.repository == 'ajellia81-cmd/jazz2-native' && !github.event.repository.private &&
           ((github.event_name == 'workflow_run' &&
             github.event.workflow_run.head_repository.full_name == github.repository &&
-            github.event.workflow_run.head_branch == 'ios-startup-aspect-fix' &&
+            (github.event.workflow_run.head_branch == 'ios-startup-aspect-fix' ||
+             github.event.workflow_run.head_branch == 'ios-upstream-startup-aspect') &&
             github.event.workflow_run.event == 'workflow_dispatch' &&
             github.event.workflow_run.actor.login == 'ajellia81-cmd' &&
             github.event.workflow_run.run_attempt == 1) ||
