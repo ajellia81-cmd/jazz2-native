@@ -9,6 +9,9 @@
 #if (defined(WITH_SDL2) || defined(WITH_SDL3))
 #	include "Backends/SdlGfxDevice.h"
 #	include "Backends/SdlInputManager.h"
+#	if defined(DEATH_TARGET_IOS) && defined(WITH_SDL2) && defined(WITH_RHI_METAL)
+#		include "Backends/IosSceneDelegate.h"
+#	endif
 #	if defined(DEATH_TARGET_WIIU)
 #		include <SDL2/SDL_syswm.h>
 #	elif defined(DEATH_TARGET_XBOX)
@@ -1820,6 +1823,27 @@ namespace nCine
 		}
 
 		if (!suspended) {
+#if defined(DEATH_TARGET_IOS) && defined(WITH_SDL2) && defined(WITH_RHI_METAL)
+			// At startup UIKit can attach the landscape scene after SDL creates the Metal
+			// view. SDL's drawable query then reads the stale layer we set ourselves.
+			// Reconcile against the actual window before drawing; never present portrait
+			// dimensions stretched into the landscape view. Keep pumping events while waiting.
+			if (_appCfg.WithGraphics) {
+				int lw = 0, lh = 0, dw = 0, dh = 0;
+				if (!Backends::IosGetLandscapeGeometry(SdlGfxDevice::GetWindowHandle(), lw, lh, dw, dh)) {
+					SDL_Delay(8);
+					return;
+				}
+				_gfxDevice->_width = lw;
+				_gfxDevice->_height = lh;
+				if (_gfxDevice->_drawableWidth != dw || _gfxDevice->_drawableHeight != dh) {
+					_gfxDevice->_drawableWidth = dw;
+					_gfxDevice->_drawableHeight = dh;
+					RHI::Device::ResizeSwapchain(dw, dh);
+				}
+				ResizeScreenViewport(dw, dh);
+			}
+#endif
 			Step();
 		}
 	}

@@ -10,4 +10,8 @@ namespace nCine::Backends
 	 * requires; NCineSceneDelegate (named in Info.plist) hands the scene over.
 	 */
 	void IosAttachToWindowScene(SDL_Window* window);
+
+	/// Reads current UIKit landscape window geometry independently of a possibly stale CAMetalLayer.
+	bool IosGetLandscapeGeometry(SDL_Window* window, int& logicalWidth, int& logicalHeight,
+		int& drawableWidth, int& drawableHeight);
 }

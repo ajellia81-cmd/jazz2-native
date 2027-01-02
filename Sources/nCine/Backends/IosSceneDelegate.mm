@@ -8,6 +8,7 @@
 #include <SDL_syswm.h>
 
 #include "IosSceneDelegate.h"
+#include <cmath>
 
 static UIWindowScene* _connectedScene = nil;
 static UIWindow* _pendingWindow = nil;
@@ -43,6 +44,26 @@ static void TryAttach()
 
 namespace nCine::Backends
 {
+	bool IosGetLandscapeGeometry(SDL_Window* window, int& logicalWidth, int& logicalHeight,
+		int& drawableWidth, int& drawableHeight)
+	{
+		if (window == nullptr) return false;
+		SDL_SysWMinfo wmInfo;
+		SDL_VERSION(&wmInfo.version);
+		if (!SDL_GetWindowWMInfo(window, &wmInfo) || wmInfo.subsystem != SDL_SYSWM_UIKIT) return false;
+		UIWindow* uiWindow = wmInfo.info.uikit.window;
+		UIWindowScene* scene = uiWindow.windowScene;
+		if (scene == nil || !UIInterfaceOrientationIsLandscape(scene.interfaceOrientation)) return false;
+		const CGSize size = uiWindow.bounds.size;
+		const CGFloat scale = scene.screen.scale;
+		if (size.width <= size.height || size.height <= 0 || scale <= 0) return false;
+		logicalWidth = static_cast<int>(std::lround(size.width));
+		logicalHeight = static_cast<int>(std::lround(size.height));
+		drawableWidth = static_cast<int>(std::lround(size.width * scale));
+		drawableHeight = static_cast<int>(std::lround(size.height * scale));
+		return drawableWidth > drawableHeight && drawableHeight > 0;
+	}
+
 	void IosAttachToWindowScene(SDL_Window* window)
 	{
 		SDL_SysWMinfo wmInfo;

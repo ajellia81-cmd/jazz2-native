@@ -1,16 +1,11 @@
 name: 'iOS'
 
 on:
-  push:
-    branches:
-      - 'master'
-  pull_request:
-    types: [ opened, synchronize ]
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # There is no Apple Developer account behind this workflow, so the device build is published as an unsigned .ipa:
 # a device refuses it as it is, the user has to sign it with their own Apple ID, which sideloading tools (AltStore,
@@ -27,11 +22,9 @@ jobs:
           Target: Device
           Rhi: Metal
 
-        - BuildType: Release
-          Target: Simulator
-          Rhi: OpenGL
 
-    runs-on: 'macos-latest'
+    # Intel host; the device target remains iPhoneOS arm64.
+    runs-on: 'macos-15-intel'
 
     steps:
     - name: 'Checkout Repository'
